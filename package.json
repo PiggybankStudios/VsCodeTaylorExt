@@ -10,7 +10,7 @@
 		"Other"
 	],
 	"activationEvents": [
-		"onCommand:taylorExt.helloWorld"
+		"onStartupFinished"
 	],
 	"main": "./extension.js",
 	"contributes": {
@@ -22,6 +22,10 @@
 			{
 				"command": "taylorExt.scrollToCursor",
 				"title": "Scroll to Cursor"
+			},
+			{
+				"command": "taylorExt.convertNumber",
+				"title": "Convert Number"
 			}
 		]
 	},
