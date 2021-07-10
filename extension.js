@@ -7,6 +7,7 @@ const vscode = require('vscode');
 // this method is called when your extension is activated
 // your extension is activated the very first time the command is executed
 
+//TODO: Do we need to explicitely handle stuff like 0x## or 0b##?
 function my_parseNumber(numStr, numType)
 {
 	if (numType == "bin")
@@ -60,6 +61,38 @@ function getSelectedText()
 	return selectedText.replace(/\s\s+/g, " "); //TODO: Do we need this replace??
 }
 
+function getFormatGeneratedNum(format, numIndex)
+{
+	var startStr = format;
+	var incrementStr = "1";
+	if (format.includes(":"))
+	{
+		let formatParts = format.split(":");
+		if (formatParts.length != 2) { return null; }
+		startStr = formatParts[0];
+		incrementStr = formatParts[1];
+	}
+	
+	var generatingChars = false;
+	var startNum = my_parseNumber(startStr, "dec");
+	if (startNum === null) { startNum = my_parseNumber(startStr, "ascii"); generatingChars = true; }
+	if (startNum === null) { return null; }
+	
+	var incrementNum = my_parseNumber(incrementStr, "dec");
+	if (incrementNum === null) { incrementNum = my_parseNumber(startStr, "ascii"); }
+	if (incrementNum === null) { return null; }
+	
+	let resultNum = startNum + incrementNum * numIndex;
+	if (generatingChars)
+	{
+		return my_encodeNumber(resultNum, "ascii");
+	}
+	else
+	{
+		return my_encodeNumber(resultNum, "dec");
+	}
+}
+
 /**
  * @param {vscode.ExtensionContext} context
  */
@@ -70,12 +103,18 @@ function activate(context) {
 	console.log('Congratulations, your extension "taylorExt" is now active!');
 	
 	// +--------------------------------------------------------------+
-	// |                     taylorExt.helloWorld                     |
+	// |                        taylorExt.test                        |
 	// +--------------------------------------------------------------+
-	context.subscriptions.push(vscode.commands.registerCommand('taylorExt.helloWorld', function ()
+	context.subscriptions.push(vscode.commands.registerCommand('taylorExt.test', function ()
 	{
 		console.log("Wooo hooo taylor");
 		vscode.window.showInformationMessage('Hello World from taylorExt!!! :D Woo hoo');
+		
+		vscode.window.showInputBox({ignoreFocusOut: true, placeHolder: "format (like 0:2 or A:1) [start]:[increment]", prompt: "Format:"})
+			.then(function(formatStr)
+		{
+			vscode.window.showInformationMessage("You input \"" + formatStr + "\"");
+		});
 	}));
 	
 	// +--------------------------------------------------------------+
@@ -97,7 +136,8 @@ function activate(context) {
 		var arg_prefix = (args && args["prefix"]) ? String(args["prefix"]).toLowerCase() : "";
 		var arg_sep = (args && args["sep"]) ? String(args["sep"]).toLowerCase() : " ";
 		// vscode.window.showInformationMessage("Converting " + arg_from + " to " + arg_to + (arg_prefix.length != 0 ? " ( prefix \"" + arg_prefix + "\")" : ""));
-		textEditor.selections.forEach(sel => {
+		textEditor.selections.forEach(sel =>
+		{
 			// vscode.window.showInformationMessage("sel: " + JSON.stringify(sel));
 			let selectedText = textEditor.document.getText(sel);
 			var numbers = [];
@@ -128,7 +168,8 @@ function activate(context) {
 			if (toCheckResult === null) { vscode.window.showErrorMessage("Invalid \"to\" number type \"" + arg_to + "\""); return; }
 			
 			var resultStr = "";
-			numbers.forEach(num => {
+			numbers.forEach(num =>
+			{
 				if (resultStr.length > 0) { resultStr += arg_sep; }
 				// vscode.window.showInformationMessage("Encoding " + num + " in \"" + arg_to + "\"");
 				resultStr += arg_prefix + my_encodeNumber(num, arg_to);
@@ -158,6 +199,45 @@ function activate(context) {
 		if (arg_kill)
 		{
 			vscode.window.activeTextEditor.selections.forEach(sel => edit.delete(sel));
+		}
+	}));
+	
+	// +--------------------------------------------------------------+
+	// |                    taylorExt.generateNums                    |
+	// +--------------------------------------------------------------+
+	context.subscriptions.push(vscode.commands.registerTextEditorCommand('taylorExt.generateNums', function (textEditor, edit, args)
+	{
+		var arg_format = (args && args["format"]) ? String(args["format"]).toLowerCase() : "";
+		if (arg_format.length > 0)
+		{
+			var testFormat = getFormatGeneratedNum(arg_format, 0);
+			if (testFormat === null) { vscode.window.showErrorMessage("Invalid generation format \"" + arg_format + "\""); return; }
+			
+			for (var sIndex = 0; sIndex < vscode.window.activeTextEditor.selections.length; sIndex++)
+			{
+				let sel = vscode.window.activeTextEditor.selections[sIndex];
+				edit.replace(sel, getFormatGeneratedNum(arg_format, sIndex));
+			}
+		}
+		else
+		{
+			vscode.window.showInputBox({ignoreFocusOut: true, placeHolder: "format (like 0:2 or A:1) [start]:[increment]", prompt: "Format:"})
+				.then(function(formatStr)
+			{
+				vscode.window.showInformationMessage("Generating numbers based off format \"" + formatStr + "\"");
+				
+				var testFormat = getFormatGeneratedNum(formatStr, 0);
+				if (testFormat === null) { vscode.window.showErrorMessage("Invalid generation format \"" + formatStr + "\""); return; }
+				
+				vscode.window.activeTextEditor.edit(function(editBuilder)
+				{
+					for (var sIndex = 0; sIndex < vscode.window.activeTextEditor.selections.length; sIndex++)
+					{
+						let sel = vscode.window.activeTextEditor.selections[sIndex];
+						editBuilder.replace(sel, getFormatGeneratedNum(formatStr, sIndex));
+					}
+				});
+			});
 		}
 	}));
 }
