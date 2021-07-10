@@ -32,7 +32,11 @@ function my_encodeNumber(num, numType)
 {
 	if (numType == "bin")
 	{
-		return num.toString(2);
+		var result = num.toString(2);
+		// Pad to whole byte's worth
+		let numZerosToAdd = (8 - (result.length % 8));
+		if (numZerosToAdd < 8) { result = "0".repeat(numZerosToAdd) + result; }
+		return result;
 	}
 	else if (numType == "dec")
 	{
@@ -40,7 +44,11 @@ function my_encodeNumber(num, numType)
 	}
 	else if (numType == "hex")
 	{
-		return num.toString(16).toUpperCase();
+		var result = num.toString(16).toUpperCase();
+		// Pad to whole byte's worth
+		let numZerosToAdd = (2 - (result.length % 2));
+		if (numZerosToAdd < 2) { result = "0".repeat(numZerosToAdd) + result; }
+		return result;
 	}
 	else if (numType == "ascii")
 	{
