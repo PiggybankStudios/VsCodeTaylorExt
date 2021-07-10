@@ -48,6 +48,18 @@ function my_encodeNumber(num, numType)
 	else { return null; }
 }
 
+function getSelectedText()
+{
+	const documentText = vscode.window.activeTextEditor.document.getText();
+	if (!documentText) { return ""; }
+	const activeSelection = vscode.window.activeTextEditor.selection;
+	if (activeSelection.isEmpty) { return ""; }
+	const selStartoffset = vscode.window.activeTextEditor.document.offsetAt(activeSelection.start);
+	const selEndOffset = vscode.window.activeTextEditor.document.offsetAt(activeSelection.end);
+	let selectedText = documentText.slice(selStartoffset, selEndOffset).trim();
+	return selectedText.replace(/\s\s+/g, " "); //TODO: Do we need this replace??
+}
+
 /**
  * @param {vscode.ExtensionContext} context
  */
@@ -57,17 +69,26 @@ function activate(context) {
 	// This line of code will only be executed once when your extension is activated
 	console.log('Congratulations, your extension "taylorExt" is now active!');
 	
+	// +--------------------------------------------------------------+
+	// |                     taylorExt.helloWorld                     |
+	// +--------------------------------------------------------------+
 	context.subscriptions.push(vscode.commands.registerCommand('taylorExt.helloWorld', function ()
 	{
 		console.log("Wooo hooo taylor");
 		vscode.window.showInformationMessage('Hello World from taylorExt!!! :D Woo hoo');
 	}));
 	
+	// +--------------------------------------------------------------+
+	// |                   taylorExt.scrollToCursor                   |
+	// +--------------------------------------------------------------+
 	context.subscriptions.push(vscode.commands.registerCommand('taylorExt.scrollToCursor', function ()
 	{
 		vscode.window.activeTextEditor.revealRange(vscode.window.activeTextEditor.selection, vscode.TextEditorRevealType.InCenter);
 	}));
 	
+	// +--------------------------------------------------------------+
+	// |                   taylorExt.convertNumber                    |
+	// +--------------------------------------------------------------+
 	context.subscriptions.push(vscode.commands.registerTextEditorCommand('taylorExt.convertNumber', function (textEditor, edit, args)
 	{
 		var arg_from = (args && args["from"]) ? String(args["from"]).toLowerCase() : "dec";
@@ -116,6 +137,28 @@ function activate(context) {
 			
 			edit.replace(sel, resultStr);
 		});
+	}));
+	
+	// +--------------------------------------------------------------+
+	// |                    taylorExt.googleSearch                    |
+	// +--------------------------------------------------------------+
+	context.subscriptions.push(vscode.commands.registerTextEditorCommand('taylorExt.googleSearch', function (textEditor, edit, args)
+	{
+		var arg_kill = (args && args["kill"]) ? Boolean(args["kill"]) : false;
+		let selectedText = getSelectedText(); //TODO: Make the aggregate all selections together with spaces inserted in-between
+		if (!selectedText) { vscode.window.showErrorMessage("Nothing is selected for google search"); return; }
+		const uriText = encodeURI(selectedText);
+		// const googleSearchCfg = vscode.workspace.getConfiguration(CFG_SECTION);
+		// const queryTemplate = googleSearchCfg.get(CFG_QUERY);
+		// const query = queryTemplate.replace("%SELECTION%", uriText);
+		var searchString = selectedText.replace(" ", "+");
+		//TODO: More URL escaping!
+		let query = "https://www.google.com/search?q=" + searchString;
+		vscode.commands.executeCommand("vscode.open", vscode.Uri.parse(query));
+		if (arg_kill)
+		{
+			vscode.window.activeTextEditor.selections.forEach(sel => edit.delete(sel));
+		}
 	}));
 }
 

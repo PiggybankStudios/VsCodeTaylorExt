@@ -26,6 +26,10 @@
 			{
 				"command": "taylorExt.convertNumber",
 				"title": "Convert Number"
+			},
+			{
+				"command": "taylorExt.googleSearch",
+				"title": "Google Search"
 			}
 		]
 	},
