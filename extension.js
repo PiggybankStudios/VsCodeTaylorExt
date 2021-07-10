@@ -146,11 +146,11 @@ function activate(context) {
 	// +--------------------------------------------------------------+
 	context.subscriptions.push(vscode.commands.registerTextEditorCommand('taylorExt.convertNumber', function (textEditor, edit, args)
 	{
-		var arg_from = (args && args["from"]) ? String(args["from"]).toLowerCase() : "dec";
-		var argh_inputSplit = (args && args["inputSplit"]) ? String(args["inputSplit"]).toLowerCase() : "";
-		var arg_to = (args && args["to"]) ? String(args["to"]).toLowerCase() : "hex";
-		var arg_prefix = (args && args["prefix"]) ? String(args["prefix"]).toLowerCase() : "";
-		var arg_sep = (args && args["sep"]) ? String(args["sep"]).toLowerCase() : " ";
+		var arg_from =     (args && args["from"]     !== undefined) ? String(args["from"]).toLowerCase() : "dec";
+		var arg_to =       (args && args["to"]       !== undefined) ? String(args["to"]).toLowerCase() : "hex";
+		var arg_splitter = (args && args["splitter"] !== undefined) ? String(args["splitter"]) : "";
+		var arg_prefix =   (args && args["prefix"]   !== undefined) ? String(args["prefix"]) : "";
+		var arg_joiner =   (args && args["joiner"]   !== undefined) ? String(args["joiner"]) : " ";
 		// vscode.window.showInformationMessage("Converting " + arg_from + " to " + arg_to + (arg_prefix.length != 0 ? " ( prefix \"" + arg_prefix + "\")" : ""));
 		textEditor.selections.forEach(sel =>
 		{
@@ -167,17 +167,27 @@ function activate(context) {
 					numbers.push(charValue);
 				}
 			}
-			else if (argh_inputSplit.length == 0)
-			{
-				//TODO: Implement me!
-			}
-			else
+			else if (arg_splitter.length == 0)
 			{
 				let numValue = my_parseNumber(selectedText, arg_from);
 				if (numValue === null) { vscode.window.showErrorMessage("Invalid \"from\" number type \"" + arg_from + "\""); return; }
 				if (isNaN(numValue)) { vscode.window.showErrorMessage("Selection \"" + selectedText + "\" is not a \"" + arg_from + "\" number"); return; }
 				numbers.push(numValue);
 			}
+			else
+			{
+				let selectedParts = selectedText.split(arg_splitter);
+				selectedParts.forEach(selectedPart =>
+				{
+					let numValue = my_parseNumber(selectedPart, arg_from);
+					if (numValue === null) { vscode.window.showErrorMessage("Invalid \"from\" number type \"" + arg_from + "\""); return; }
+					if (isNaN(numValue)) { vscode.window.showErrorMessage("Selection \"" + selectedPart + "\" is not a \"" + arg_from + "\" number"); return; }
+					numbers.push(numValue);
+				});
+			}
+			
+			if (numbers.length == 0) { vscode.window.showErrorMessage("No numbers found to convert"); return; }
+			// if (numbers.length > 1) { vscode.window.showInformationMessage("Joiner: \"" + arg_joiner + "\""); }
 			
 			//check for valid "to" argument
 			let toCheckResult = my_encodeNumber(0, arg_to);
@@ -186,11 +196,11 @@ function activate(context) {
 			var resultStr = "";
 			numbers.forEach(num =>
 			{
-				if (resultStr.length > 0) { resultStr += arg_sep; }
+				if (resultStr.length > 0) { resultStr += arg_joiner; }
 				// vscode.window.showInformationMessage("Encoding " + num + " in \"" + arg_to + "\"");
 				resultStr += arg_prefix + my_encodeNumber(num, arg_to);
 			});
-			vscode.window.showInformationMessage("Final result: \"" + resultStr + "\"");
+			// vscode.window.showInformationMessage("Final result: \"" + resultStr + "\"");
 			
 			edit.replace(sel, resultStr);
 		});
