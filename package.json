@@ -34,6 +34,10 @@
 			{
 				"command": "taylorExt.generateNums",
 				"title": "Generate Numbers"
+			},
+			{
+				"command": "taylorExt.alignCursors",
+				"title": "Align Cursors"
 			}
 		]
 	},

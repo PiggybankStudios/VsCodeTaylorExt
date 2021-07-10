@@ -4,9 +4,9 @@ const { exists } = require('fs');
 const { stringify } = require('querystring');
 const vscode = require('vscode');
 
-// this method is called when your extension is activated
-// your extension is activated the very first time the command is executed
-
+// +--------------------------------------------------------------------------------------+
+// |                                   Helper Functions                                   |
+// +--------------------------------------------------------------------------------------+
 //TODO: Do we need to explicitely handle stuff like 0x## or 0b##?
 function my_parseNumber(numStr, numType)
 {
@@ -75,12 +75,12 @@ function getFormatGeneratedNum(format, numIndex)
 	
 	var generatingChars = false;
 	var startNum = my_parseNumber(startStr, "dec");
-	if (startNum === null) { startNum = my_parseNumber(startStr, "ascii"); generatingChars = true; }
-	if (startNum === null) { return null; }
+	if (startNum === null || isNaN(startNum)) { startNum = my_parseNumber(startStr, "ascii"); generatingChars = true; }
+	if (startNum === null || isNaN(startNum)) { return null; }
 	
 	var incrementNum = my_parseNumber(incrementStr, "dec");
-	if (incrementNum === null) { incrementNum = my_parseNumber(startStr, "ascii"); }
-	if (incrementNum === null) { return null; }
+	if (incrementNum === null || isNaN(startNum)) { incrementNum = my_parseNumber(startStr, "ascii"); }
+	if (incrementNum === null || isNaN(startNum)) { return null; }
 	
 	let resultNum = startNum + incrementNum * numIndex;
 	if (generatingChars)
@@ -93,6 +93,26 @@ function getFormatGeneratedNum(format, numIndex)
 	}
 }
 
+function getColumnNumberForIndex(tabSize, lineStr, charIndex)
+{
+	var currColumn = 0;
+	for (var cIndex = 0; cIndex < lineStr.length && cIndex < charIndex; cIndex++)
+	{
+		if (lineStr[cIndex] == '\t')
+		{
+			let actualTabSize = tabSize - (cIndex % tabSize);
+			currColumn += actualTabSize;
+		}
+		else { currColumn++; }
+	}
+	return currColumn;
+}
+
+// +--------------------------------------------------------------------------------------+
+// |                                       Commands                                       |
+// +--------------------------------------------------------------------------------------+
+// this method is called when your extension is activated
+// your extension is activated the very first time the command is executed
 /**
  * @param {vscode.ExtensionContext} context
  */
@@ -108,13 +128,9 @@ function activate(context) {
 	context.subscriptions.push(vscode.commands.registerCommand('taylorExt.test', function ()
 	{
 		console.log("Wooo hooo taylor");
+		console.error("Oh no taylor!");
 		vscode.window.showInformationMessage('Hello World from taylorExt!!! :D Woo hoo');
-		
-		vscode.window.showInputBox({ignoreFocusOut: true, placeHolder: "format (like 0:2 or A:1) [start]:[increment]", prompt: "Format:"})
-			.then(function(formatStr)
-		{
-			vscode.window.showInformationMessage("You input \"" + formatStr + "\"");
-		});
+		vscode.debug.activeDebugConsole.append("This is a debug console message :O");
 	}));
 	
 	// +--------------------------------------------------------------+
@@ -207,6 +223,8 @@ function activate(context) {
 	// +--------------------------------------------------------------+
 	context.subscriptions.push(vscode.commands.registerTextEditorCommand('taylorExt.generateNums', function (textEditor, edit, args)
 	{
+		//TODO: Maybe we want to always make numbers generate from first (topmost) selection down towards the bottom of the file.
+		//      Right now looping over selections seems to respect the order in which the selections were made
 		var arg_format = (args && args["format"]) ? String(args["format"]).toLowerCase() : "";
 		if (arg_format.length > 0)
 		{
@@ -239,6 +257,33 @@ function activate(context) {
 				});
 			});
 		}
+	}));
+	
+	// +--------------------------------------------------------------+
+	// |                    taylorExt.alignCursors                    |
+	// +--------------------------------------------------------------+
+	context.subscriptions.push(vscode.commands.registerTextEditorCommand('taylorExt.alignCursors', function (textEditor, edit, args)
+	{
+		let tabSize = vscode.workspace.getConfiguration().get("editor.tabSize");
+		var maxColumn = 0;
+		vscode.window.activeTextEditor.selections.forEach(sel =>
+		{
+			let selLineStr = vscode.window.activeTextEditor.document.lineAt(sel.active.line).text;
+			let columnNum = getColumnNumberForIndex(tabSize, selLineStr, sel.active.character);
+			if (maxColumn < columnNum) { maxColumn = columnNum; }
+		});
+		// vscode.window.showInformationMessage("Aligning " + vscode.window.activeTextEditor.selections.length + " selections to column " + maxColumn);
+		vscode.window.activeTextEditor.selections.forEach(sel =>
+		{
+			let selLineStr = vscode.window.activeTextEditor.document.lineAt(sel.active.line).text;
+			let columnNum = getColumnNumberForIndex(tabSize, selLineStr, sel.active.character);
+			if (columnNum < maxColumn)
+			{
+				let numSpacesToAdd = maxColumn - columnNum;
+				// vscode.window.showInformationMessage("Adding " + numSpacesToAdd + " spaces to line " + sel.active.line);
+				edit.insert(sel.active, " ".repeat(numSpacesToAdd));
+			}
+		});
 	}));
 }
 
