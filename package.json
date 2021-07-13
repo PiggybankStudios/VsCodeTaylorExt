@@ -16,8 +16,8 @@
 	"contributes": {
 		"commands": [
 			{
-				"command": "taylorExt.helloWorld",
-				"title": "Hello World"
+				"command": "taylorExt.test",
+				"title": "Taylor Test"
 			},
 			{
 				"command": "taylorExt.scrollToCursor",
@@ -26,6 +26,18 @@
 			{
 				"command": "taylorExt.convertNumber",
 				"title": "Convert Number"
+			},
+			{
+				"command": "taylorExt.googleSearch",
+				"title": "Google Search"
+			},
+			{
+				"command": "taylorExt.generateNums",
+				"title": "Generate Numbers"
+			},
+			{
+				"command": "taylorExt.alignCursors",
+				"title": "Align Cursors"
 			}
 		]
 	},
