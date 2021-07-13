@@ -310,6 +310,7 @@ function activate(context) {
 	context.subscriptions.push(vscode.commands.registerTextEditorCommand('taylorExt.gotoEmptyLine', function (textEditor, edit, args)
 	{
 		var arg_forward = (args && args["forward"] !== undefined) ? Boolean(args["forward"]) : true;
+		var arg_select = (args && args["select"] !== undefined) ? Boolean(args["select"]) : false;
 		
 		var newSelections = [];
 		var revealRangeMin = null;
@@ -333,7 +334,8 @@ function activate(context) {
 				else { currLineNum = textEditor.document.lineCount-1; }
 				currLineStr = textEditor.document.lineAt(currLineNum);
 			}
-			newSelections.push(new vscode.Selection(currLineStr.range.end, currLineStr.range.end));
+			if (arg_select) { newSelections.push(new vscode.Selection(sel.anchor, currLineStr.range.end)); }
+			else { newSelections.push(new vscode.Selection(currLineStr.range.end, currLineStr.range.end)); }
 			if (revealRangeMin == null || currLineStr.range.end.isBefore(revealRangeMin)) { revealRangeMin = currLineStr.range.end; }
 			if (revealRangeMax == null || currLineStr.range.end.isAfter(revealRangeMax))  { revealRangeMax = currLineStr.range.end; }
 		}
