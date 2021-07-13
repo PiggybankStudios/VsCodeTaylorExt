@@ -309,12 +309,37 @@ function activate(context) {
 	// +--------------------------------------------------------------+
 	context.subscriptions.push(vscode.commands.registerTextEditorCommand('taylorExt.gotoEmptyLine', function (textEditor, edit, args)
 	{
+		var arg_forward = (args && args["forward"] !== undefined) ? Boolean(args["forward"]) : true;
+		
 		var newSelections = [];
+		var revealRangeMin = null;
+		var revealRangeMax = null;
 		for (var sIndex = 0; sIndex < textEditor.selections.length; sIndex++)
 		{
 			let sel = textEditor.selections[sIndex];
+			var currLineNum = sel.active.line;
+			var currLineStr = textEditor.document.lineAt(currLineNum);
+			do
+			{
+				currLineNum += (arg_forward ? 1 : -1);
+				if (currLineNum >= textEditor.document.lineCount) { vscode.window.showInformationMessage("Hit end of file"); currLineStr = null; break; }
+				if (currLineNum < 0) { vscode.window.showInformationMessage("Hit beginning of file"); currLineStr = null; break; }
+				currLineStr = textEditor.document.lineAt(currLineNum);
+			} while (!currLineStr.isEmptyOrWhitespace);
 			
+			if (currLineStr === null) //we reached the beginning/end of the file
+			{
+				if (currLineNum < 0) { currLineNum = 0; }
+				else { currLineNum = textEditor.document.lineCount-1; }
+				currLineStr = textEditor.document.lineAt(currLineNum);
+			}
+			newSelections.push(new vscode.Selection(currLineStr.range.end, currLineStr.range.end));
+			if (revealRangeMin == null || currLineStr.range.end.isBefore(revealRangeMin)) { revealRangeMin = currLineStr.range.end; }
+			if (revealRangeMax == null || currLineStr.range.end.isAfter(revealRangeMax))  { revealRangeMax = currLineStr.range.end; }
 		}
+		// vscode.window.showInformationMessage("Selections: " + JSON.stringify(newSelections));
+		textEditor.selections = newSelections;
+		if (revealRangeMin !== null) { textEditor.revealRange(new vscode.Range(revealRangeMin, revealRangeMax)); }
 	}));
 }
 

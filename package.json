@@ -4,7 +4,7 @@
 	"description": "A collection of custom commands and syntaxes",
 	"version": "0.0.1",
 	"engines": {
-		"vscode": "^1.57.0"
+		"vscode": "^1.53.0"
 	},
 	"categories": [
 		"Other"
