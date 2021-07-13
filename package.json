@@ -38,6 +38,10 @@
 			{
 				"command": "taylorExt.alignCursors",
 				"title": "Align Cursors"
+			},
+			{
+				"command": "taylorExt.gotoEmptyLine",
+				"title": "Goto Empty Line"
 			}
 		]
 	},

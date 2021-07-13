@@ -303,6 +303,19 @@ function activate(context) {
 			}
 		});
 	}));
+	
+	// +--------------------------------------------------------------+
+	// |                   taylorExt.gotoEmptyLine                    |
+	// +--------------------------------------------------------------+
+	context.subscriptions.push(vscode.commands.registerTextEditorCommand('taylorExt.gotoEmptyLine', function (textEditor, edit, args)
+	{
+		var newSelections = [];
+		for (var sIndex = 0; sIndex < textEditor.selections.length; sIndex++)
+		{
+			let sel = textEditor.selections[sIndex];
+			
+		}
+	}));
 }
 
 // this method is called when your extension is deactivated
