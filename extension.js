@@ -638,7 +638,7 @@ function activate(context) {
 				if (commentPrefixStr != "") { commentPrefixStr = commentPrefixStr + " "; }
 				if (commentSuffixStr != "") { commentSuffixStr = " " + commentSuffixStr; }
 				var firstLine  = currLineIndentation + commentPrefixStr + arg_corner_char + (arg_top_char.repeat(headerWidth-2)) + arg_corner_char + commentSuffixStr;
-				var secondLine = currLineIndentation + commentPrefixStr + arg_side_char + (" ".repeat(numSpacesOnEachSide)) + headerText + (" ".repeat(numSpacesOnEachSide + (isUnbalanced ? 1 : 0))) + arg_side_char + commentSuffixStr;
+				var secondLine = currLineIndentation + commentPrefixStr + arg_side_char + (" ".repeat(numSpacesOnEachSide)) + headerTextStr + (" ".repeat(numSpacesOnEachSide + (isUnbalanced ? 1 : 0))) + arg_side_char + commentSuffixStr;
 				var thirdLine  = currLineIndentation + commentPrefixStr + arg_corner_char + (arg_bottom_char.repeat(headerWidth-2)) + arg_corner_char + commentSuffixStr;
 				var eolChar = (textEditor.document.eol == vscode.EndOfLine.CRLF) ? "\r\n" : "\n";
 				edit.replace(currLine.range, firstLine + eolChar + secondLine + eolChar + thirdLine);

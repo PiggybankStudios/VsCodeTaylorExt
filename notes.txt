@@ -1,9 +1,26 @@
 
 # Random Notes:
 	[ ] It seems like edit.replace and other similar functions don't immediately modify the document and therefore selections stays static no matter how many modifications you make while looping over them
-	[ ] Folder location for default packages: "C:\Program Files\Microsoft VS Code\resources\app\extensions"
+	[ ] Folder location for default packages: "C:\Program Files\Microsoft VS Code\resources\app\extensions" or "C:\Users\robbitay\AppData\Local\Programs\Microsoft VS Code\resources\app\extensions"
 
-"This is a string :D"
+//comment and a thing
+
+[ ] 66D9EF storage.type.checkbox.todo
+[-] CFCFC2 custom.comment.todo
+[x] 75715E comment.todo
+//  75715E comment.line.double-slash.todo
+#   F92672 keyword.control.flow.todo
+-   FF5959 custom.prefix.todo
+=   FD971F custom.thing.todo
+*   E6DB74 string.todo
+@   FFEFB7 custom.string.todo
+>   A9FFFF custom.type.todo
++   A6E22E entity.name.function.todo
+|   829520 custom.identifier.todo
+:   E777FF custom.constant.todo
+!   AE81FF constant.language.todo
+
++ "This is a " asdasd "string :D"
 
 // This is a test comment!
 /* This is a block comment */

@@ -1,71 +1,134 @@
 {
-    "version": "1.0",
-    "name": "TODO List",
-    "scopeName": "source.todo",
-    "patterns": [
-        {
-            "include": "#comments"
-        },
-        {
-            "include": "#strings"
-        },
-        {
-            "name": "keyword.control.flow.todo",
-            "begin": "^\\s*#",
-            "end": "(?=$)"
-        },
-        {
-            "name": "storage.type.todo",
-            "begin": "^\\s*\\[ \\]",
-            "end": "(?=$)"
-        },
-        {
-            "name": "comment.todo",
-            "begin": "^\\s*\\[(X|x)\\]",
-            "end": "(?=$)"
-        },
-        {
-            "name": "constant.numeric.todo",
-            "begin": "^\\s*\\[!\\]",
-            "end": "(?=$)"
-        }
-    ],
-    "repository": {
-        "comments": {
-            "patterns": [
-                {
-                    "name": "comment.line.double-slash.todo",
-                    "begin": "(?<!/)//(?:(?!/)|(?=//))",
-                    "beginCaptures": {
-                        "0": {
-                            "name": "punctuation.definition.comment.todo"
-                        }
-                    },
-                    "end": "(?=$)"
-                }
-            ]
-        },
-        "strings": {
-            "patterns": [
-                {
-                    "name": "string.quoted.double.todo",
-                    "begin": "(?<!@)\"",
-                    "beginCaptures": {
-                        "0": {
-                            "name": "punctuation.definition.string.begin.todo"
-                        }
-                    },
-                    "end": "(\")|((?:[^\\\\\\n])$)",
-                    "endCaptures": {
-                        "1": {
-                            "name": "punctuation.definition.string.end.todo"
-                        },
-                        "2": {
-                            "name": "invalid.illegal.newline.todo"
-                        }
-                    }
-                }
-            ]
-        }
-    }
+	"version": "1.0",
+	"name": "TODO List",
+	"scopeName": "source.todo",
+	"patterns": [
+		{ "include": "#globals" },
+		{
+			"name": "keyword.control.flow.todo",
+			"begin": "^\\s*#",
+			"end": "(?=$)",
+			"patterns": [ {"include": "#globals"} ] 
+		},
+		{
+			"name": "storage.type.todo",
+			"begin": "^\\s*\\[ \\]",
+			"end": "(?=$)",
+			"patterns": [ {"include": "#globals"} ] 
+		},
+		{
+			"name": "comment.todo",
+			"begin": "^\\s*\\[(X|x)\\]",
+			"end": "(?=$)"
+		},
+		{
+			"name": "custom.comment.todo",
+			"begin": "^\\s*(\\[|{|<|\\()-(\\]|}|>|\\))",
+			"end": "(?=$)"
+		},
+		{
+			"name": "constant.numeric.todo",
+			"begin": "^\\s*\\[!\\]",
+			"end": "(?=$)",
+			"patterns": [ {"include": "#globals"} ] 
+		},
+		{
+			"name": "string.todo",
+			"begin": "^\\s*\\*",
+			"end": "(?=$)",
+			"patterns": [ {"include": "#globals"} ] 
+		},
+		{
+			"name": "entity.name.function.todo",
+			"begin": "^\\s*\\+",
+			"end": "(?=$)",
+			"patterns": [ {"include": "#globals"} ] 
+		},
+		{
+			"name": "custom.prefix.todo",
+			"begin": "^\\s*-",
+			"end": "(?=$)",
+			"patterns": [ {"include": "#globals"} ] 
+		},
+		{
+			"name": "custom.type.todo",
+			"begin": "^\\s*>",
+			"end": "(?=$)",
+			"patterns": [ {"include": "#globals"} ] 
+		},
+		{
+			"name": "constant.numeric.todo",
+			"begin": "^\\s*!",
+			"end": "(?=$)",
+			"patterns": [ {"include": "#globals"} ] 
+		},
+		{
+			"name": "custom.constant.todo",
+			"begin": "^\\s*:",
+			"end": "(?=$)",
+			"patterns": [ {"include": "#globals"} ] 
+		},
+		{
+			"name": "custom.string.todo",
+			"begin": "^\\s*@",
+			"end": "(?=$)",
+			"patterns": [ {"include": "#globals"} ] 
+		},
+		{
+			"name": "custom.identifier.todo",
+			"begin": "^\\s*\\|",
+			"end": "(?=$)",
+			"patterns": [ {"include": "#globals"} ] 
+		},
+		{
+			"name": "custom.thing.todo",
+			"begin": "^\\s*=",
+			"end": "(?=$)",
+			"patterns": [ {"include": "#globals"} ] 
+		}
+	],
+	"repository": {
+		"globals": {
+			"patterns": [
+				{ "include":  "#comments" },
+				{ "include":  "#strings" }
+			]
+		},
+		"comments": {
+			"patterns": [
+				{
+					"name": "comment.line.double-slash.todo",
+					"begin": "(?<!/)//(?:(?!/)|(?=//))",
+					"beginCaptures": {
+						"0": {
+							"name": "punctuation.definition.comment.todo"
+						}
+					},
+					"end": "(?=$)"
+				}
+			]
+		},
+		"strings": {
+			"patterns": [
+				{
+					"name": "string.quoted.double.todo",
+					"begin": "(?<!@)\"",
+					"beginCaptures": {
+						"0": {
+							"name": "punctuation.definition.string.begin.todo"
+						}
+					},
+					"end": "(\")|((?:[^\\\\\\n])$)",
+					"endCaptures": {
+						"1": {
+							"name": "punctuation.definition.string.end.todo"
+						},
+						"2": {
+							"name": "invalid.illegal.newline.todo"
+						}
+					}
+				}
+			]
+		}
+	}
 }

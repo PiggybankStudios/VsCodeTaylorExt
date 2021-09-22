@@ -71,6 +71,14 @@
                 "scopeName": "source.todo",
                 "path": "./syntaxes/todo.tmLanguage.json"
             }
+        ],
+		"themes": [
+            {
+                "id": "MyMonokai",
+                "label": "My Monokai",
+                "uiTheme": "vs-dark",
+                "path": "./themes/mymonokai-color-theme.json"
+            }
         ]
 	},
 	"scripts": {
