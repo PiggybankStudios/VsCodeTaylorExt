@@ -1,4 +1,10 @@
 
+# Extension Ideas
+	[!] We need to find some way to get debug output from our extension directly into the Debug Console view rather than having to host an instance of VSCode to see debug output
+	[ ] Add line count of selection to status bar
+	[ ] Add a way to visualize color hex codes quickly
+	[ ] "replace with spaces" style kill command
+
 # Random Notes:
 	[ ] It seems like edit.replace and other similar functions don't immediately modify the document and therefore selections stays static no matter how many modifications you make while looping over them
 	[ ] Folder location for default packages: "C:\Program Files\Microsoft VS Code\resources\app\extensions" or "C:\Users\robbitay\AppData\Local\Programs\Microsoft VS Code\resources\app\extensions"
