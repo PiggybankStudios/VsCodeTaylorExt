@@ -624,13 +624,13 @@ function activate(context) {
 			if (!deconstructedHeader && !sel.isEmpty)
 			{
 				// console.log("We're going to make the current selection into a header");
-				var headerText = textEditor.document.getText(new vscode.Range(sel.start, sel.end));
+				var headerTextStr = textEditor.document.getText(new vscode.Range(sel.start, sel.end));
 				var headerWidth = arg_width;
-				if (headerWidth < headerText.length+4)
+				if (headerWidth < headerTextStr.length+4)
 				{
-					headerWidth = headerText.length+4;
+					headerWidth = headerTextStr.length+4;
 				}
-				var numSpacesOnEachSide = (headerWidth-2) - headerText.length;
+				var numSpacesOnEachSide = (headerWidth-2) - headerTextStr.length;
 				var isUnbalanced = ((numSpacesOnEachSide%2) != 0);
 				numSpacesOnEachSide = Math.floor(numSpacesOnEachSide/2);
 				var commentPrefixStr = commentPrefix;
