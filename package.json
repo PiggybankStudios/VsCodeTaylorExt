@@ -20,6 +20,10 @@
 				"title": "Taylor Test"
 			},
 			{
+				"command": "taylorExt.printSyntaxInfo",
+				"title": "Print Syntax Info"
+			},
+			{
 				"command": "taylorExt.scrollToCursor",
 				"title": "Scroll to Cursor"
 			},
@@ -42,6 +46,10 @@
 			{
 				"command": "taylorExt.gotoEmptyLine",
 				"title": "Goto Empty Line"
+			},
+			{
+				"command": "taylorExt.formatCommentHeader",
+				"title": "Format Comment Header"
 			}
 		]
 	},
