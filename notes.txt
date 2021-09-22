@@ -1,6 +1,58 @@
 
 # Random Notes:
 	[ ] It seems like edit.replace and other similar functions don't immediately modify the document and therefore selections stays static no matter how many modifications you make while looping over them
+	[ ] Folder location for default packages: "C:\Program Files\Microsoft VS Code\resources\app\extensions"
+
+"This is a string :D"
+
+// This is a test comment!
+/* This is a block comment */
+/* 
+* Multi-line
+* block comment
+*/
+
+# Common Language Scopes
+	comment
+	constant
+	constant.character.escape
+	constant.language
+	constant.numeric
+	declaration.section entity.name.section
+	declaration.tag
+	deco.folding
+	entity.name.function
+	entity.name.tag
+	entity.name.type
+	entity.other.attribute-name
+	entity.other.inherited-class
+	invalid
+	invalid.deprecated.trailing-whitespace
+	keyword
+	keyword.control.import
+	keyword.operator.js
+	markup.heading
+	markup.list
+	markup.quote
+	meta.embedded
+	meta.preprocessor
+	meta.section entity.name.section
+	meta.tag
+	storage
+	storage.type.method
+	string
+	string source
+	string.unquoted
+	support.class
+	support.constant
+	support.function
+	support.type
+	support.variable
+	text source
+	variable
+	variable.language
+	variable.other
+	variable.parameter #9CDCFE
 
 # VSCode API Structs
 	! @Selection { [Position] active, [Position] anchor, [Position] start, [Position] end, [bool] isEmpty, [bool] isReversed, [bool] isSingleLine }

@@ -51,7 +51,27 @@
 				"command": "taylorExt.formatCommentHeader",
 				"title": "Format Comment Header"
 			}
-		]
+		],
+		"languages": [
+            {
+                "id": "todo",
+                "extensions": [
+                    ".txt",
+                    ".todo"
+                ],
+                "aliases": [
+                    "todo"
+                ],
+                "configuration": "./language-configuration.json"
+            }
+        ],
+        "grammars": [
+            {
+                "language": "todo",
+                "scopeName": "source.todo",
+                "path": "./syntaxes/todo.tmLanguage.json"
+            }
+        ]
 	},
 	"scripts": {
 		"lint": "eslint .",
