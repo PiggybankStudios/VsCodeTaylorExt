@@ -57,6 +57,29 @@ function my_encodeNumber(num, numType)
 	else { return null; }
 }
 
+function isWhitespace(testStr, allowNewLines = false)
+{
+	console.assert(typeof(testStr) == "string");
+	for (var cIndex = 0; cIndex < testStr.length; cIndex++)
+	{
+		if (testStr[cIndex] != ' ' && testStr[cIndex] != '\t' &&
+			(!allowNewLines || (testStr[cIndex] != '\n' && testStr[cIndex] != '\r')))
+		{
+			return false;
+		}
+	}
+	return true;
+}
+function isHeaderOutlineCharacter(testChar)
+{
+	if (testChar == '+') { return true; }
+	if (testChar == '-') { return true; }
+	if (testChar == '=') { return true; }
+	if (testChar == '|') { return true; }
+	if (testChar == '#') { return true; }
+	return false;
+}
+
 function getSelectedText()
 {
 	const documentText = vscode.window.activeTextEditor.document.getText();
@@ -116,6 +139,99 @@ function getColumnNumberForIndex(tabSize, lineStr, charIndex)
 	return currColumn;
 }
 
+function doesLineLookLikeHeader(lineStr)
+{
+	var cIndex = 0;
+	while (cIndex < lineStr.length && isWhitespace(lineStr[cIndex])) { cIndex++; } //consume whitespace
+	//TODO: Somehow if we could know what the comment syntax is in the current language that would be better than just guessing here
+	//TODO: Add support for html and xml comment syntax?
+	if (cIndex+2 <= lineStr.length && lineStr.substring(cIndex, cIndex+2) == "//") { cIndex += 2; }
+	else if (cIndex+1 <= lineStr.length && lineStr.substring(cIndex, cIndex+1) == "#") { cIndex += 2; }
+	else if (cIndex+2 <= lineStr.length && lineStr.substring(cIndex, cIndex+2) == "--") { cIndex += 2; }
+	while (cIndex < lineStr.length && isWhitespace(lineStr[cIndex])) { cIndex++; } //consume whitespace
+	
+	if (cIndex >= lineStr.length || !isHeaderOutlineCharacter(lineStr[cIndex])) { return false; }
+	cIndex++;
+	if (cIndex < lineStr.length && isWhitespace(lineStr[cIndex]))
+	{
+		while (cIndex < lineStr.length && isWhitespace(lineStr[cIndex])) { cIndex++; }
+		var endIndex = lineStr.length;
+		while (endIndex > cIndex && isWhitespace(lineStr[endIndex-1])) { endIndex--; }
+		if (endIndex <= cIndex || !isHeaderOutlineCharacter(lineStr[endIndex-1])) { return false; }
+		endIndex--;
+		if (endIndex <= cIndex || !isWhitespace(lineStr[endIndex-1])) { return false; }
+		while (endIndex > cIndex && isWhitespace(lineStr[endIndex-1])) { endIndex--; }
+		var headerText = lineStr.substring(cIndex, endIndex);
+		//TODO: Should we do any validation on the headerText?
+		return true;
+	}
+	else
+	{
+		var numHeaderChars = 0;
+		while (cIndex < lineStr.length && isHeaderOutlineCharacter(lineStr[cIndex])) { cIndex++; numHeaderChars++; }
+		if (numHeaderChars < 3) { return false; }
+		while (cIndex < lineStr.length && isWhitespace(lineStr[cIndex])) { cIndex++; }
+		if (cIndex < lineStr.length) { return false; }
+		return true;
+	}
+}
+
+function HeaderInfo(indentationStr, commentSyntax, startCharIndex, endCharIndex, headerText)
+{
+    this.indentationStr  = indentationStr;
+    this.commentSyntax  = commentSyntax;
+    this.startCharIndex = startCharIndex;
+    this.endCharIndex   = endCharIndex;
+    this.headerText     = headerText;
+}
+
+function extractHeaderInfo(lineStr)
+{
+	var result = new HeaderInfo("", "", 0, 0, null);
+	var cIndex = 0;
+	while (cIndex < lineStr.length && isWhitespace(lineStr[cIndex])) { result.indentationStr += lineStr[cIndex]; cIndex++; } //consume whitespace
+	
+	//TODO: Somehow if we could know what the comment syntax is in the current language that would be better than just guessing here
+	//TODO: Add support for html and xml comment syntax?
+	result.startCharIndex = cIndex;
+	if (cIndex+2 <= lineStr.length && lineStr.substring(cIndex, cIndex+2) == "//")
+	{
+		result.commentSyntax += lineStr.substring(cIndex, cIndex+2);
+		cIndex += 2;
+	}
+	else if (cIndex+1 <= lineStr.length && lineStr.substring(cIndex, cIndex+1) == "#")
+	{
+		result.commentSyntax += lineStr.substring(cIndex, cIndex+2);
+		cIndex += 2;
+	}
+	else if (cIndex+2 <= lineStr.length && lineStr.substring(cIndex, cIndex+2) == "--")
+	{
+		result.commentSyntax += lineStr.substring(cIndex, cIndex+2);
+		cIndex += 2;
+	}
+	while (cIndex < lineStr.length && isWhitespace(lineStr[cIndex])) { result.commentSyntax += lineStr[cIndex]; cIndex++; } //consume whitespace
+	
+	while (cIndex < lineStr.length && isHeaderOutlineCharacter(lineStr[cIndex])) { cIndex++; } //consume header chars
+	result.endCharIndex = cIndex;
+	while (cIndex < lineStr.length && isWhitespace(lineStr[cIndex]))             { cIndex++; } //consume whitespace
+	if (cIndex < lineStr.length)
+	{
+		// if we still haven't reached the end then that probably means this is the middle line of the header which contains text in the center
+		// Let's start walking from the end of the line consuming header syntax and then report anything left as the headerText
+		var endIndex = lineStr.length;
+		while (endIndex > cIndex && isWhitespace(lineStr[endIndex-1]))             { endIndex--; } //consume whitespace
+		result.endCharIndex = endIndex;
+		while (endIndex > cIndex && isHeaderOutlineCharacter(lineStr[endIndex-1])) { endIndex--; } //consume header chars
+		while (endIndex > cIndex && isWhitespace(lineStr[endIndex-1]))             { endIndex--; } //consume whitespace
+		if (endIndex > cIndex)
+		{
+			result.headerText = lineStr.substring(cIndex, endIndex);
+		}
+	}
+	
+	return result;
+}
+
 // +--------------------------------------------------------------------------------------+
 // |                                       Commands                                       |
 // +--------------------------------------------------------------------------------------+
@@ -128,7 +244,7 @@ function activate(context) {
 
 	// Use the console to output diagnostic information (console.log) and errors (console.error)
 	// This line of code will only be executed once when your extension is activated
-	console.log('Congratulations, your extension "taylorExt" is now active!');
+	console.log('TaylorExt is starting up...');
 	
 	// +--------------------------------------------------------------+
 	// |                        taylorExt.test                        |
@@ -342,6 +458,103 @@ function activate(context) {
 		// vscode.window.showInformationMessage("Selections: " + JSON.stringify(newSelections));
 		textEditor.selections = newSelections;
 		if (revealRangeMin !== null) { textEditor.revealRange(new vscode.Range(revealRangeMin, revealRangeMax)); }
+	}));
+	
+	// +--------------------------------------------------------------+
+	// |                taylorExt.formatCommentHeader                 |
+	// +--------------------------------------------------------------+
+	context.subscriptions.push(vscode.commands.registerTextEditorCommand('taylorExt.formatCommentHeader', function (textEditor, edit, args)
+	{
+		var arg_width       = (args && args["width"]       !== undefined) ? parseInt(args["width"])     : 32;
+		var arg_corner_char = (args && args["corner_char"] !== undefined) ? String(args["corner_char"]) : "+";
+		var arg_top_char    = (args && args["top_char"]    !== undefined) ? String(args["top_char"])    : "-";
+		var arg_bottom_char = (args && args["bottom_char"] !== undefined) ? String(args["bottom_char"]) : "-";
+		var arg_side_char   = (args && args["side_char"]   !== undefined) ? String(args["side_char"])   : "|";
+		
+		var newSelections = [];
+		var performedOperation = false;
+		for (var sIndex = 0; sIndex < textEditor.selections.length; sIndex++)
+		{
+			let sel = textEditor.selections[sIndex];
+			var currLineNum = sel.active.line;
+			var currLine = textEditor.document.lineAt(currLineNum);
+			var currLineStr = currLine.text;
+			var currLineIndentation = currLineStr.substring(0, currLine.firstNonWhitespaceCharacterIndex);
+			// console.log("Checking selection[" + sIndex + "]: \"" + currLineStr + "\"");
+			
+			// +========================================+
+			// | Try to Deconstruct an Existing Header  |
+			// +========================================+
+			var deconstructedHeader = false;
+			if (doesLineLookLikeHeader(currLineStr))
+			{
+				// TODO: This may actually walk too far if there are two headers back to back.
+				//      Maybe we should limit the walkback if we find a header line that contains actual headerText?
+				var headerBeginningLineNum = currLineNum;
+				if (headerBeginningLineNum > 0 && doesLineLookLikeHeader(textEditor.document.lineAt(headerBeginningLineNum-1).text)) { headerBeginningLineNum -= 1; }
+				if (headerBeginningLineNum > 0 && doesLineLookLikeHeader(textEditor.document.lineAt(headerBeginningLineNum-1).text)) { headerBeginningLineNum -= 1; }
+				
+				if (headerBeginningLineNum + 3 <= textEditor.document.lineCount)
+				{
+					var headerLine1 = textEditor.document.lineAt(headerBeginningLineNum+0).text;
+					var headerLine2 = textEditor.document.lineAt(headerBeginningLineNum+1).text;
+					var headerLine3 = textEditor.document.lineAt(headerBeginningLineNum+2).text;
+					if (doesLineLookLikeHeader(headerLine1) && doesLineLookLikeHeader(headerLine2) && doesLineLookLikeHeader(headerLine3))
+					{
+						var headerInfo1 = extractHeaderInfo(headerLine1);
+						var headerInfo2 = extractHeaderInfo(headerLine2);
+						var headerInfo3 = extractHeaderInfo(headerLine3);
+						
+						if (!headerInfo1.headerText && headerInfo2.headerText && !headerInfo3.headerText)
+						{
+							var indentation = headerInfo1.indentationStr;
+							var commentPrefix = headerInfo1.commentSyntax;
+							var headerText = headerInfo2.headerText;
+							var headerRange = new vscode.Range(new vscode.Position(headerBeginningLineNum, headerInfo1.startCharIndex), new vscode.Position(headerBeginningLineNum+2, headerInfo2.endCharIndex));
+							
+							edit.replace(headerRange, headerText);
+							newSelections.push(new vscode.Selection(headerRange.start, headerRange.end));
+							performedOperation = true;
+							deconstructedHeader = true;
+							//TODO: Maybe we want to go remove selections that were within the modified region so that we
+							//      don't get double attempts to replace (this seems to fail altogether if we double replace a region)
+						}
+					}
+				}
+			}
+			
+			// +==============================+
+			// |     Create a New Header      |
+			// +==============================+
+			if (!deconstructedHeader && !sel.isEmpty)
+			{
+				// console.log("We're going to make the current selection into a header");
+				var headerText = textEditor.document.getText(new vscode.Range(sel.start, sel.end));
+				var headerWidth = arg_width;
+				if (headerWidth < headerText.length+4)
+				{
+					headerWidth = headerText.length+4;
+				}
+				var numSpacesOnEachSide = (headerWidth-2) - headerText.length;
+				var isUnbalanced = ((numSpacesOnEachSide%2) != 0);
+				numSpacesOnEachSide = Math.floor(numSpacesOnEachSide/2);
+				//TODO: Add support for other kinds of comment syntax!
+				var firstLine  = currLineIndentation + "// " + arg_corner_char + (arg_top_char.repeat(headerWidth-2)) + arg_corner_char;
+				var secondLine = currLineIndentation + "// " + arg_side_char + (" ".repeat(numSpacesOnEachSide)) + headerText + (" ".repeat(numSpacesOnEachSide + (isUnbalanced ? 1 : 0))) + arg_side_char;
+				var thirdLine  = currLineIndentation + "// " + arg_corner_char + (arg_bottom_char.repeat(headerWidth-2)) + arg_corner_char;
+				edit.replace(currLine.range, firstLine+"\n"+secondLine+"\n"+thirdLine); //TODO: Should we look up what new-line is in the current file format?
+				newSelections.push(sel);
+				performedOperation = true;
+			}
+		}
+		if (performedOperation)
+		{
+			textEditor.selections = newSelections;
+		}
+		else
+		{
+			vscode.window.showErrorMessage("No headers found. Nothing selected.");
+		}
 	}));
 }
 

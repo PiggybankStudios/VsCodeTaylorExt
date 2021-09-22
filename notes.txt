@@ -1,0 +1,14 @@
+
+# Random Notes:
+	[ ] It seems like edit.replace and other similar functions don't immediately modify the document and therefore selections stays static no matter how many modifications you make while looping over them
+
+# VSCode API Structs
+	! @Selection { [Position] active, [Position] anchor, [Position] start, [Position] end, [bool] isEmpty, [bool] isReversed, [bool] isSingleLine }
+	! @Position { [number] character, [number] line }
+	! @Range { [Position] start, [Position] end, [bool] isEmpty, [bool] isSingleLine }
+	! @TextLine { [string] text, [number] lineNumber, [Range] range, [Range] rangeIncludingLineBreak, [number] firstNonWhitespaceCharacterIndex, [bool] isEmptyOrWhitespace }
+	! @TextEditorEdit { }
+	! 	delete([Range|Selection] location),
+	! 	insert([Position] location, [string] value),
+	! 	replace([Position|Range|Selection] location, [string] value),
+	! 	setEndOfLine([EndOfLine] endOfLine)
