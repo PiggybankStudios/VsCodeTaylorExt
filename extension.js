@@ -241,7 +241,7 @@ function doesLineLookLikeHeader(lineStr, commentPrefix, commentSuffix)
 	if (lineStr.substring(cIndex).startsWith(commentPrefix)) { cIndex += commentPrefix.length; }
 	while (cIndex < lineStr.length && isWhitespace(lineStr[cIndex])) { cIndex++; } //consume whitespace
 	
-	if (cIndex >= lineStr.length || !isHeaderOutlineCharacter(lineStr[cIndex])) { console.log("Found \'" + lineStr[cIndex] + "\'"); return false; }
+	if (cIndex >= lineStr.length || !isHeaderOutlineCharacter(lineStr[cIndex])) { return false; }
 	cIndex++;
 	if (cIndex < lineStr.length && isWhitespace(lineStr[cIndex]))
 	{
@@ -250,9 +250,9 @@ function doesLineLookLikeHeader(lineStr, commentPrefix, commentSuffix)
 		while (endIndex > cIndex && isWhitespace(lineStr[endIndex-1])) { endIndex--; } //consume whitespace
 		if (commentSuffix != "" && lineStr.substring(0,endIndex).endsWith(commentSuffix)) { endIndex -= commentSuffix.length; }
 		while (endIndex > cIndex && isWhitespace(lineStr[endIndex-1])) { endIndex--; } //consume whitespace
-		if (endIndex <= cIndex || !isHeaderOutlineCharacter(lineStr[endIndex-1])) { console.log("Found \'" + lineStr[endIndex-1] + "\' at end"); return false; }
+		if (endIndex <= cIndex || !isHeaderOutlineCharacter(lineStr[endIndex-1])) { return false; }
 		endIndex--;
-		if (endIndex <= cIndex || !isWhitespace(lineStr[endIndex-1])) { console.log("Found non-whitespace \'" + lineStr[endIndex-1] + " \'"); return false; }
+		if (endIndex <= cIndex || !isWhitespace(lineStr[endIndex-1])) { return false; }
 		while (endIndex > cIndex && isWhitespace(lineStr[endIndex-1])) { endIndex--; } //consume whitespace
 		var headerText = lineStr.substring(cIndex, endIndex);
 		//TODO: Should we do any validation on the headerText?
@@ -292,18 +292,18 @@ function extractHeaderInfo(lineStr, commentPrefix, commentSuffix)
 	
 	while (cIndex < lineStr.length && isHeaderOutlineCharacter(lineStr[cIndex])) { cIndex++; } //consume header chars
 	result.endCharIndex = cIndex;
-	while (cIndex < lineStr.length && isWhitespace(lineStr[cIndex]))             { cIndex++; } //consume whitespace
+	while (cIndex < lineStr.length && isWhitespace(lineStr[cIndex])) { cIndex++; } //consume whitespace
 	if (cIndex < lineStr.length)
 	{
 		// if we still haven't reached the end then that probably means this is the middle line of the header which contains text in the center
 		// Let's start walking from the end of the line consuming header syntax and then report anything left as the headerText
 		var endIndex = lineStr.length;
-		while (endIndex > cIndex && isWhitespace(lineStr[endIndex-1]))             { endIndex--; } //consume whitespace
+		while (endIndex > cIndex && isWhitespace(lineStr[endIndex-1])) { endIndex--; } //consume whitespace
 		result.endCharIndex = endIndex;
 		if (commentSuffix != "" && lineStr.substring(0,endIndex).endsWith(commentSuffix)) { endIndex -= commentSuffix.length; }
-		while (endIndex > cIndex && isWhitespace(lineStr[endIndex-1]))             { endIndex--; } //consume whitespace
+		while (endIndex > cIndex && isWhitespace(lineStr[endIndex-1])) { endIndex--; } //consume whitespace
 		while (endIndex > cIndex && isHeaderOutlineCharacter(lineStr[endIndex-1])) { endIndex--; } //consume header chars
-		while (endIndex > cIndex && isWhitespace(lineStr[endIndex-1]))             { endIndex--; } //consume whitespace
+		while (endIndex > cIndex && isWhitespace(lineStr[endIndex-1])) { endIndex--; } //consume whitespace
 		if (endIndex > cIndex)
 		{
 			result.headerText = lineStr.substring(cIndex, endIndex);
@@ -566,7 +566,6 @@ function activate(context) {
 		var commentSuffix = "";
 		if (commentPrefix == null) { commentPrefix = getCommentBlockStartSyntax(textEditor.document.languageId); commentSuffix = getCommentBlockEndSyntax(textEditor.document.languageId); }
 		if (commentPrefix == null || commentSuffix == null) { commentPrefix = ""; commentSuffix = ""; }
-		console.log(JSON.stringify({commentPrefix, commentSuffix}));
 		
 		var newSelections = [];
 		var performedOperation = false;
@@ -585,7 +584,6 @@ function activate(context) {
 			var deconstructedHeader = false;
 			if (doesLineLookLikeHeader(currLineStr, commentPrefix, commentSuffix))
 			{
-				console.log("Pass 1");
 				// TODO: This may actually walk too far if there are two headers back to back.
 				//      Maybe we should limit the walkback if we find a header line that contains actual headerText?
 				var headerBeginningLineNum = currLineNum;
@@ -594,20 +592,17 @@ function activate(context) {
 				
 				if (headerBeginningLineNum + 3 <= textEditor.document.lineCount)
 				{
-					console.log("Pass 2");
 					var headerLine1 = textEditor.document.lineAt(headerBeginningLineNum+0).text;
 					var headerLine2 = textEditor.document.lineAt(headerBeginningLineNum+1).text;
 					var headerLine3 = textEditor.document.lineAt(headerBeginningLineNum+2).text;
 					if (doesLineLookLikeHeader(headerLine1, commentPrefix, commentSuffix) && doesLineLookLikeHeader(headerLine2, commentPrefix, commentSuffix) && doesLineLookLikeHeader(headerLine3, commentPrefix, commentSuffix))
 					{
-						console.log("Pass 3");
 						var headerInfo1 = extractHeaderInfo(headerLine1, commentPrefix, commentSuffix);
 						var headerInfo2 = extractHeaderInfo(headerLine2, commentPrefix, commentSuffix);
 						var headerInfo3 = extractHeaderInfo(headerLine3, commentPrefix, commentSuffix);
 						
 						if (!headerInfo1.headerText && headerInfo2.headerText && !headerInfo3.headerText)
 						{
-							console.log("Pass 4");
 							var indentation = headerInfo1.indentationStr;
 							var headerText = headerInfo2.headerText;
 							var headerRange = new vscode.Range(new vscode.Position(headerBeginningLineNum, headerInfo1.startCharIndex), new vscode.Position(headerBeginningLineNum+2, headerInfo2.endCharIndex));
