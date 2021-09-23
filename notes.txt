@@ -1,9 +1,31 @@
 
 # Extension Ideas
 	[!] We need to find some way to get debug output from our extension directly into the Debug Console view rather than having to host an instance of VSCode to see debug output
+	[ ] Fix the order that insertNums generates numbers
+	[ ] Add support for inputing a format in a little input window while insertNums is operating
 	[ ] Add line count of selection to status bar
 	[ ] Add a way to visualize color hex codes quickly
-	[ ] "replace with spaces" style kill command
+	[ ] Add support for closing bottom panel with escape
+	[ ] Add support for cycling through sidebar tabs with ctrl+alt+up/down
+	[ ] Add keybinding to open file in quoted string under cursor
+	[ ] Add keybinding that folds all sections that are indented at the same level as the cursor
+	[ ] Add keybinding that unfolds the next folded section after the cursor
+	[ ] Add keybinding that opens the "paired file" (like .h for .c or VM for class)
+	[ ] Add keybinding to collapse or expand curly bracketed sections onto/from a single line
+	[ ] Add keybinding for "replace with spaces" style kill command
+	[ ] Add keybinding to generate file headers
+	[ ] Add keybinding for convert naming conventions
+	[ ] Add keybindings for "fold by level 1,2,3,etc."
+	[ ] Add keybinding for Open Recent Workspace somehow
+	[ ] Add keybinding to rename file
+	[ ] Add keybinding for remove trailing whitespace that doesn't delete empty line's indentation
+	[ ] Add keybinding to remove/add define line-endings backslash
+	[ ] Add keybinding for start git-bash in project folder
+	[ ] Add keybinding for insert hex nums
+	[ ] Add keybinding that would add documentation boiler plate to a specific function
+	[ ] Add keybinding for delete file (with confirmation first)
+	[ ] Add keybinding for selection functions in file
+	[ ] Add keybinding for md5 hash selection
 
 # Random Notes:
 	[ ] It seems like edit.replace and other similar functions don't immediately modify the document and therefore selections stays static no matter how many modifications you make while looping over them
