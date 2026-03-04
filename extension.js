@@ -1,8 +1,6 @@
-// The module 'vscode' contains the VS Code extensibility API
-// Import the module and reference it with the alias vscode in your code below
 const { exists } = require('fs');
 const { stringify } = require('querystring');
-const vscode = require('vscode');
+const vscode = require('vscode'); // The module 'vscode' contains the VS Code extensibility API
 
 // +--------------------------------------------------------------------------------------+
 // |                                   Helper Functions                                   |
